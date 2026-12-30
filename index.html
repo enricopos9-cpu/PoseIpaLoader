@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="it" data-theme="dark"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pose's Ipa Loader</title>
+<link rel="icon" href="/pose.ico">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="extras.css">
+<div class="mesh" aria-hidden="true"></div>
+<header><strong><img src="pose.svg" width="46" height="46" alt="">Pose's Ipa Loader</strong>
+<nav class="glass regular"><span id="pill"></span><button aria-pressed="true">Dispositivo</button><button aria-pressed="false">Rinnovi</button><button aria-pressed="false">Account</button><button aria-pressed="false">Le mie app</button></nav>
+<button id="prefs" class="glass regular round" aria-label="Impostazioni"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 2h4l.6 2.4 2 .9 2.2-1.2 2.8 3-1.3 2.1.8 1.8 2 .5v3l-2.4.5-1 1.9 1 2-2.9 2.6-2-1.3-1.8.6-.6 2.2H10l-.6-2.4-2-.9-2 1.1-2.7-2.9 1.2-2.1-.7-1.9-2.3-.6V10l2.4-.6.9-1.9-1-2 2.9-2.6 2 1.3 1.5-.5Z"/><circle cx="12" cy="12" r="3.6"/></svg></button></header>
+<main><section id="device">
+<div class="hero"><div class="phone" aria-hidden="true"></div><small id="status">Ricerca in corso…</small>
+<h1 id="title">Dispositivo</h1><p id="hint"></p><p id="version" hidden></p><p id="metrics" hidden></p><select id="uid" hidden aria-label="Dispositivo"></select>
+<button id="refresh" class="glass clear round" aria-label="Aggiorna"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-.8 6M20 4v6h-6"/></svg></button></div>
+<div class="line"><h2>Installa un’app</h2><button id="support">Wi-Fi e diagnosi</button></div>
+<div class="install-card">
+<div id="drop" class="row"><i id="fallback">↓</i><img id="preview" alt="" hidden><div><strong id="filename">Pacchetto IPA</strong><p id="bundle">Trascina qui un file IPA</p></div><button id="pick" class="glass regular">Scegli IPA</button></div>
+<div class="row"><div><strong>Firma con Apple</strong><p id="mode"></p></div><button id="sign" role="switch" aria-label="Firma con Apple" aria-checked="true"></button></div>
+<div class="row" id="automatic"><div><strong>Rinnovo automatico</strong><p>Ogni 3 giorni, con controllo orario in background</p></div><button id="auto" role="switch" aria-label="Rinnovo automatico" aria-checked="false"></button></div>
+</div>
+<div class="actions"><button id="toAccount">Configura account</button><button id="install" disabled>Installa</button></div>
+</section>
+<section id="mine" hidden>
+<div class="line"><h1>Le mie app</h1><button id="reloadApps">Aggiorna</button></div>
+<div class="filters"><button aria-pressed="true" id="installed">Installate</button><button aria-pressed="false" id="library">Libreria IPA</button><button aria-pressed="false" id="history">Cronologia</button></div>
+<input type="search" id="search" placeholder="Cerca app" aria-label="Cerca app">
+<p id="summary" role="status"></p><div id="results"></div>
+</section>
+<section hidden id="renew"><h1>Rinnovi</h1><p>Il PC deve essere acceso, con la sessione Windows aperta e il dispositivo raggiungibile. Conserva l’IPA nel percorso originale.</p><div id="list"></div>
+<div class="actions"><button id="stop">Disattiva tutti</button><button id="check">Controlla ora</button></div></section>
+<section hidden id="account"><h1>Account Apple</h1>
+<p>La sessione viene conservata nel portachiavi di Windows su questo PC.</p>
+<div id="profile" hidden><div class="row"><button id="avatar" aria-label="Scegli foto locale"><img id="picture" alt="" hidden><span id="initials"></span></button><div><strong id="identity"></strong><p id="session">Sessione salvata · Verifica alla firma</p><button id="verify">Verifica sessione</button>
+<button id="choosePhoto">Scegli foto locale</button><button id="removePhoto" hidden>Rimuovi foto</button>
+<input type="file" id="photoFile" accept="image/png,image/jpeg,image/webp" hidden></div></div>
+<div class="actions"><button id="logout">Esci</button><button id="reauth">Rinnova accesso</button></div></div>
+<form id="auth" hidden>
+<label>ID Apple<input id="email" required autocomplete="username" placeholder="Email o numero di telefono"></label>
+<label>Password<input id="password" type="password" required autocomplete="current-password"></label>
+<p>L’accesso usa isidecli e il servizio Anisette ani.iloader.app. Pose non salva la password.</p>
+<div class="actions"><button id="back" type="button" hidden>Annulla</button><button id="login">Accedi con Apple</button></div></form></section>
+<p id="notice" role="status"></p></main>
+<footer>made by <strong>EnricoPos</strong><button id="build" title="Aggiornamenti">V __VERSION__</button></footer>
+<dialog id="release" class="glass regular"><h2 id="releaseTitle">Aggiornamenti</h2><strong id="releaseVersion"></strong><p id="notes"></p><div class="actions"><button id="later">Chiudi</button></div></dialog>
+<dialog id="diagnostics" class="glass regular"><h2>Wi-Fi e diagnosi</h2><div id="checks"></div>
+<p>Collega via USB, sblocca e autorizza il PC. Usa la stessa rete Wi-Fi. Dopo l’attivazione scollega il cavo e attendi la connessione Wi-Fi.</p>
+<div class="actions"><button id="dismiss">Chiudi</button><button id="wifi">Attiva Wi-Fi</button></div></dialog>
+<dialog id="preferences" class="glass regular"><button id="close" aria-label="Chiudi">×</button><h2>Impostazioni</h2>
+<label class="locale">Tema<select id="theme"><option value="auto">Automatico</option><option value="dark">Scuro</option><option value="light">Chiaro</option></select></label>
+<label class="locale">Lingua<select id="language">
+<option value="it">Italiano</option><option value="en">English</option>
+<option value="es">Español</option><option value="fr">Français</option>
+<option value="de">Deutsch</option><option value="pt">Português</option>
+</select></label>
+<label><input type="checkbox" id="opaque"> Riduci trasparenza</label>
+<label><input type="checkbox" id="motion"> Riduci movimento</label>
+</dialog>
+<dialog id="task" class="regular glass" aria-labelledby="phase">
+<h2 id="phase" aria-live="polite"></h2><progress max="100" id="bar"></progress>
+<form id="challenge" hidden><input id="code" aria-label="Codice Apple" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Codice a 6 cifre">
+<select id="team" aria-label="Team"></select>
+<p id="problem" role="alert"></p>
+<button type="button" id="resend">Invia di nuovo</button>
+<div class="actions"><button id="cancel" type="button">Annulla</button><button>Conferma</button></div></form></dialog>
+<script src="languages.js"></script><script src="app.js"></script><script src="extras.js"></script></html>
