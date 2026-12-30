@@ -66,3 +66,9 @@ The development launcher uses a local browser if the Windows host has not been b
 ## Credits and license
 
 Pose's original code is provided under the [MIT license](LICENSE). Third-party components retain their respective licenses, including [isideload](LICENSE-isidecli.txt), [pymobiledevice3](https://github.com/doronz88/pymobiledevice3), [Python](https://www.python.org/), [Microsoft WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) and [Inno Setup](https://jrsoftware.org/). This project is independent of Apple and Microsoft.
+
+## Installazione di PoseStore
+
+Il comando **Installa PoseStore** usa la firma Apple sul dispositivo selezionato. Il primo utilizzo richiede GitHub CLI per Windows in Program Files, già collegato a un account con accesso al repository privato PoseStore. Il Loader cerca l’ultima esecuzione manuale riuscita di ios.yml su main. Occorre che l’artefatto PoseStore-unsigned sia disponibile, con IPA e checksum. Il comando non avvia build.
+
+Dopo il controllo di SHA-256 e identificativo, il Loader conserva la copia in %LOCALAPPDATA%\PoseIpaLoader\PoseStore. Gli usi successivi riutilizzano quella copia, anche per i rinnovi. Per recuperare una nuova build rimuovi solo current.txt da questa cartella prima di ripetere il comando. Il download richiede GitHub e le operazioni di firma richiedono i servizi Apple. Chi ha già una IPA può usare Scegli IPA.

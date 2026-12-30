@@ -47,6 +47,24 @@ def upload(stream,size):
 
 def action(cmd, data):
     global selected, verified
+    if cmd=="posestore":
+        import posestore
+        if not data.get("uid"):
+            raise ValueError("Collega e seleziona un dispositivo")
+        pose.target(pose.devices(),data["uid"])
+        if not flow.account():
+            raise ValueError("Accesso Apple richiesto.")
+        path,key=posestore.acquire(ui)
+        if ui.cancelled:
+            raise ValueError("Operazione annullata.")
+        catalog.register(pose.HOME,path,posestore.BUNDLE,key)
+        # Keep the user's IPA selection untouched.
+        original=selected
+        try:
+            selected=(path,key)
+            return action("installa",data)
+        finally:
+            selected=original
     if cmd=="connections":
         return pose.devices()
     if cmd=="updates":

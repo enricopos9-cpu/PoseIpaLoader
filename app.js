@@ -92,6 +92,8 @@ window.onresize=()=>spring(pill,active*tabWidth())
 const on=id=>$(id).getAttribute('aria-checked')==='true'
 let ready=false,working=false,identity="",editing=false
 function render(){
+ $('poseStore').disabled=working||!$('uid').value
+ $('poseStore').title=!$('uid').value?tr('Collega e seleziona un dispositivo'):tr('Firma con Apple')
  $('install').disabled=working||!$('uid').value
  $('install').title=!$('uid').value?tr('Collega e seleziona un dispositivo'):!ready?tr('Scegli un file IPA'):on('sign')&&!identity?tr('Configura il tuo account Apple'):tr('Installa sul dispositivo selezionato')
  $('mode').textContent=on('sign')?(identity?tr('Account salvato su questo PC'):tr('Richiede una sessione Apple attiva')):tr('Usa la firma già presente nel file')
@@ -222,7 +224,7 @@ async function run(cmd,data={}){
    $('notice').textContent=cmd==='login'?tr('Accesso Apple riuscito.'):res.ok?tr('Operazione completata.'):''
   }
   await status(cmd==='status'||cmd==='wifi')
-  if(['installa','firmata','renewOne','wifi','verify','rinnova','stopOne'].includes(cmd))toast(tr('Operazione completata.'))
+  if(['posestore','installa','firmata','renewOne','wifi','verify','rinnova','stopOne'].includes(cmd))toast(tr('Operazione completata.'))
   if(active===3)loadApps()
  }catch(e){
   $('notice').textContent=e.message
@@ -244,6 +246,12 @@ $('auth').onsubmit=e=>{
 $('logout').onclick=()=>{if(confirm(tr('Uscire dall’account Apple salvato?')))run('logout')}
 $('stop').onclick=()=>confirm(tr('Disattivare tutti i rinnovi automatici?'))&&run('stop')
 $('check').onclick=()=>run('rinnova')
+$('poseStore').onclick=()=>{
+ if(!identity)return activate(2)
+ const auto=on('sign')&&on('auto')
+ if(auto&&!confirm(tr('Avviare il controllo orario anche agli accessi successivi a Windows?')))return
+ run('posestore',{auto})
+}
 $('install').onclick=()=>{
  if(!ready)return run('select')
  if(on('sign')&&!identity)return activate(2)

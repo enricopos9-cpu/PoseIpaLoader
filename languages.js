@@ -1,5 +1,11 @@
 // Italian source strings | English | Spanish | French | German | Portuguese
 const translations=new Map(`
+Installa PoseStore|Install PoseStore|Instalar PoseStore|Installer PoseStore|PoseStore installieren|Instalar PoseStore
+Ricerca di PoseStore|Looking for PoseStore|Buscando PoseStore|Recherche de PoseStore|PoseStore suchen|Procurando PoseStore
+Download di PoseStore|Downloading PoseStore|Descargando PoseStore|Téléchargement de PoseStore|PoseStore herunterladen|Baixando PoseStore
+PoseStore non disponibile. Serve una build iOS completata.|PoseStore unavailable. A completed iOS build is required.|PoseStore no disponible. Se requiere una compilación de iOS.|PoseStore indisponible. Une compilation iOS est requise.|PoseStore nicht verfügbar. Ein iOS-Build ist erforderlich.|PoseStore indisponível. É necessária uma compilação iOS.
+Verifica GitHub CLI e l’accesso al progetto PoseStore.|Check GitHub CLI and access to PoseStore.|Comprueba GitHub CLI y el acceso a PoseStore.|Vérifiez GitHub CLI et l’accès à PoseStore.|GitHub CLI und PoseStore-Zugriff prüfen.|Verifique o GitHub CLI e o acesso ao PoseStore.
+Pacchetto PoseStore non valido o modificato.|Invalid or modified PoseStore package.|Paquete PoseStore no válido o modificado.|Paquet PoseStore invalide ou modifié.|PoseStore-Paket ungültig oder verändert.|Pacote PoseStore inválido ou alterado.
 Più profili · firma attiva incerta|Multiple profiles · active signature unknown|Varios perfiles · firma activa desconocida|Plusieurs profils · signature active inconnue|Mehrere Profile · aktive Signatur unbekannt|Vários perfis · assinatura ativa desconhecida
 Le mie app|My apps|Mis apps|Mes apps|Meine Apps|Meus apps
 Wi-Fi e diagnosi|Wi-Fi & diagnostics|Wi-Fi y diagnóstico|Wi-Fi et diagnostic|WLAN & Diagnose|Wi-Fi e diagnóstico
