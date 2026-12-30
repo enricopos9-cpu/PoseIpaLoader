@@ -72,3 +72,8 @@ Pose's original code is provided under the [MIT license](LICENSE). Third-party c
 Il comando **Installa PoseStore** usa la firma Apple sul dispositivo selezionato. Il primo utilizzo richiede GitHub CLI per Windows in Program Files, già collegato a un account con accesso al repository privato PoseStore. Il Loader cerca l’ultima esecuzione manuale riuscita di ios.yml su main. Occorre che l’artefatto PoseStore-unsigned sia disponibile, con IPA e checksum. Il comando non avvia build.
 
 Dopo il controllo di SHA-256 e identificativo, il Loader conserva la copia in %LOCALAPPDATA%\PoseIpaLoader\PoseStore. Gli usi successivi riutilizzano quella copia, anche per i rinnovi. Per recuperare una nuova build rimuovi solo current.txt da questa cartella prima di ripetere il comando. Il download richiede GitHub e le operazioni di firma richiedono i servizi Apple. Chi ha già una IPA può usare Scegli IPA.
+
+
+## Importazione USB da PoseStore 0.6
+
+Dopo **Prepara per Windows** su iPhone seleziona il dispositivo collegato via USB e premi **Importa da PoseStore** nel Loader. Il comando usa solo i documenti condivisi di PoseStore. Seleziona la copia e verifica che ID e versione siano quelli attesi. Il Loader controlla l’impronta, importa la copia e attende il comando **Installa**. Non elimina file dal dispositivo. Il trasferimento richiede un dispositivo sbloccato e un PC già autorizzato. In alternativa salva la copia usando Dispositivi Apple.

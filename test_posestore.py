@@ -54,3 +54,33 @@ class Companion(unittest.TestCase):
         with patch.object(posestore,"github",return_value="[]"), patch.object(pose,"main") as main:
             with self.assertRaisesRegex(ValueError,"build iOS"): desktop.action("posestore",dict(uid="phone"))
             main.assert_not_called()
+
+    def test_usb_documents(self):
+        import asyncio, io
+        from unittest.mock import AsyncMock
+        self.download("download",str(self.root))
+        original=self.root/"PoseStore.ipa"
+        key=pose.digest(original)
+        name="Pose-"+self.bundle+"-"+key+".ipa"
+        shared=AsyncMock()
+        shared.listdir.return_value=[name,"personal.txt","../"+name,"random.ipa"]
+        shared.stat.return_value={"st_size":original.stat().st_size,"st_ifmt":"S_IFREG"}
+        shared.fread.side_effect=lambda handle,count:stream.read(count)
+        def run(n):
+            return asyncio.run(posestore.from_documents(shared,n,desktop.ui))
+        self.assertEqual(run(None),[name])
+        with self.assertRaises(ValueError): run("../"+name)
+        stream=io.BytesIO(original.read_bytes())
+        path,bid,digest=run(name)
+        self.assertEqual((pose.digest(path),bid,digest),(key,self.bundle,key))
+        for bad in [b"cut",b"x"*original.stat().st_size]:
+            stream=io.BytesIO(bad)
+            with self.assertRaises(ValueError): run(name)
+            self.assertEqual(pose.digest(path),key)
+        shared.stat.return_value["st_ifmt"]="S_IFLNK"
+        with self.assertRaises(ValueError): run(name)
+
+    def test_wifi_refused(self):
+        with patch.object(pose,"devices",return_value={"phone":"Network"}), patch.object(posestore,"receive") as read:
+            with self.assertRaises(ValueError): desktop.action("poseFiles",{"uid":"phone"})
+            read.assert_not_called()

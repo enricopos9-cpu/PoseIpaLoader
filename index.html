@@ -17,7 +17,7 @@
 <div class="row"><div><strong>Firma con Apple</strong><p id="mode"></p></div><button id="sign" role="switch" aria-label="Firma con Apple" aria-checked="true"></button></div>
 <div class="row" id="automatic"><div><strong>Rinnovo automatico</strong><p>Ogni 3 giorni, con controllo orario in background</p></div><button id="auto" role="switch" aria-label="Rinnovo automatico" aria-checked="false"></button></div>
 </div>
-<div class="actions"><button id="poseStore" class="glass regular">Installa PoseStore</button><button id="toAccount">Configura account</button><button id="install" disabled>Installa</button></div>
+<div class="actions"><button id="poseFiles" class="glass regular">Importa da PoseStore</button><button id="poseStore" class="glass regular">Installa PoseStore</button><button id="toAccount">Configura account</button><button id="install" disabled>Installa</button></div>
 </section>
 <section id="mine" hidden>
 <div class="line"><h1>Le mie app</h1><button id="reloadApps">Aggiorna</button></div>
@@ -54,6 +54,9 @@
 <label><input type="checkbox" id="opaque"> Riduci trasparenza</label>
 <label><input type="checkbox" id="motion"> Riduci movimento</label>
 </dialog>
+<dialog id="sharedFiles" class="glass regular"><h2>Importa da PoseStore</h2>
+<p id="sharedEmpty">Su iPhone apri una IPA e scegli Prepara per Windows.</p>
+<div id="sharedList"></div><form method="dialog" class="actions"><button>Chiudi</button></form></dialog>
 <dialog id="task" class="regular glass" aria-labelledby="phase">
 <h2 id="phase" aria-live="polite"></h2><progress max="100" id="bar"></progress>
 <form id="challenge" hidden><input id="code" aria-label="Codice Apple" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Codice a 6 cifre">

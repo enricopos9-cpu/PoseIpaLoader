@@ -1,5 +1,8 @@
 // Italian source strings | English | Spanish | French | German | Portuguese
 const translations=new Map(`
+Importa da PoseStore|Import from PoseStore|Importar de PoseStore|Importer de PoseStore|Aus PoseStore importieren|Importar do PoseStore
+Su iPhone apri una IPA e scegli Prepara per Windows.|On iPhone open an IPA and choose Prepare for Windows.|Abre una IPA en el iPhone y selecciona Preparar para Windows.|Sur iPhone ouvrez une IPA puis choisissez Préparer pour Windows.|Auf dem iPhone eine IPA für Windows vorbereiten.|Abra uma IPA no iPhone e escolha Preparar para Windows.
+Verifica che PoseStore sia installato sul dispositivo selezionato.|Check PoseStore is installed on the selected device.|Comprueba que PoseStore esté instalado.|Vérifiez que PoseStore est installé.|Prüfe, ob PoseStore installiert ist.|Verifique se o PoseStore está instalado.
 Installa PoseStore|Install PoseStore|Instalar PoseStore|Installer PoseStore|PoseStore installieren|Instalar PoseStore
 Ricerca di PoseStore|Looking for PoseStore|Buscando PoseStore|Recherche de PoseStore|PoseStore suchen|Procurando PoseStore
 Download di PoseStore|Downloading PoseStore|Descargando PoseStore|Téléchargement de PoseStore|PoseStore herunterladen|Baixando PoseStore

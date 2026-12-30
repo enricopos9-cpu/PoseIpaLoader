@@ -92,6 +92,7 @@ window.onresize=()=>spring(pill,active*tabWidth())
 const on=id=>$(id).getAttribute('aria-checked')==='true'
 let ready=false,working=false,identity="",editing=false
 function render(){
+ $('poseFiles').disabled=working||!$('uid').value
  $('poseStore').disabled=working||!$('uid').value
  $('poseStore').title=!$('uid').value?tr('Collega e seleziona un dispositivo'):tr('Firma con Apple')
  $('install').disabled=working||!$('uid').value
@@ -220,6 +221,22 @@ async function run(cmd,data={}){
    timer=setTimeout(()=>progress(id),200)
    const res=await api(cmd,{uid:$('uid').value,auto:on('auto'),...data})
    if(cmd==='login'||cmd==='logout')editing=false
+   if(cmd==='poseFiles'){
+    $('sharedEmpty').hidden=!!res.files.length
+    $('sharedList').replaceChildren(...res.files.map(name=>{
+     const b=document.createElement('button')
+     b.textContent=name.slice(5,-69)+' · '+name.slice(-68,-56)
+     b.title=name
+     b.onclick=()=>{
+      $('sharedFiles').close()
+      if(data.uid!==$('uid').value){$('notice').textContent=tr('Collega e seleziona un dispositivo');return}
+      run('poseImport',{uid:data.uid,name})
+     }
+     return b
+    }))
+    $('task').close()
+    $('sharedFiles').showModal()
+   }
    if(res.app){ready=true;preview(res)}
    $('notice').textContent=cmd==='login'?tr('Accesso Apple riuscito.'):res.ok?tr('Operazione completata.'):''
   }
@@ -246,6 +263,7 @@ $('auth').onsubmit=e=>{
 $('logout').onclick=()=>{if(confirm(tr('Uscire dall’account Apple salvato?')))run('logout')}
 $('stop').onclick=()=>confirm(tr('Disattivare tutti i rinnovi automatici?'))&&run('stop')
 $('check').onclick=()=>run('rinnova')
+$('poseFiles').onclick=()=>run('poseFiles',{uid:$('uid').value})
 $('poseStore').onclick=()=>{
  if(!identity)return activate(2)
  const auto=on('sign')&&on('auto')

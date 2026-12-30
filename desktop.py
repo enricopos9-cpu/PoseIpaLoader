@@ -47,6 +47,17 @@ def upload(stream,size):
 
 def action(cmd, data):
     global selected, verified
+    if cmd in ("poseFiles","poseImport"):
+        import posestore
+        uid=data.get("uid")
+        if not uid or pose.devices().get(uid)!="USB":
+            raise ValueError("Collega il dispositivo via USB.")
+        if cmd=="poseFiles":
+            return dict(files=posestore.receive(uid,None,ui))
+        path,bid,key=posestore.receive(uid,data["name"],ui)
+        meta=catalog.register(pose.HOME,path,bid,key)
+        selected=(path,key)
+        return meta
     if cmd=="posestore":
         import posestore
         if not data.get("uid"):
