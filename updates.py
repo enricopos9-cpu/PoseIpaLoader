@@ -1,6 +1,6 @@
 """Check release notices only. Never fetch or execute packages."""
 import json,re,urllib.request,urllib.parse
-VERSION="1.0"
+VERSION="1.1"
 
 def version(value):
     if not isinstance(value,str) or not re.fullmatch(r"\d{1,5}(?:\.\d{1,5}){1,3}",value):

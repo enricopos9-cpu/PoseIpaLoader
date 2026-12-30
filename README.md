@@ -4,7 +4,7 @@
 
 **A Windows desktop app for managing IPA files, installing your own iOS apps and tracking renewals.** Made by EnricoPos.
 
-[Download the Windows x64 setup](https://github.com/enricopos9-cpu/PoseIpaLoader/releases/latest/download/Pose-Ipa-Loader-Setup-1.0-x64.exe) · [Guida in italiano](docs/Guida.md) · [Release notes and checksums](https://github.com/enricopos9-cpu/PoseIpaLoader/releases)
+[Download the Windows x64 setup](https://github.com/enricopos9-cpu/PoseIpaLoader/releases/latest/download/Pose-Ipa-Loader-Setup-1.1-x64.exe) · [Guida in italiano](docs/Guida.md) · [Release notes and checksums](https://github.com/enricopos9-cpu/PoseIpaLoader/releases)
 
 ![Pose's Ipa Loader showing the device panel with simulated iPhone data](docs/preview.png)
 
@@ -13,8 +13,9 @@
 1. Use Windows 10 or 11 x64 with [Apple Devices](https://apps.microsoft.com/detail/9np83lwlpz9k) and the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
 2. Download the installer from Releases and compare its SHA-256 with the published checksum. The installer is **not code-signed**. Setup runs for the current Windows user and needs internet access to install the pinned Python dependencies from PyPI. No separate Python installation is required.
 3. Open Pose from the desktop or Start menu. Connect your iPhone or iPad by USB, unlock it and trust the PC.
-4. Choose an IPA or drag it into the window. Check its bundle ID and version. Only use packages you trust and are entitled to install.
-5. For a package already signed for your device, turn off **Sign with Apple**. Otherwise, sign in under **Account**, choose whether to enable automatic renewal, then select **Install**.
+4. For [PoseStore](https://github.com/enricopos9-cpu/PoseStore), sign in under **Account**, choose your device and select **Install PoseStore**. Loader retrieves the unsigned IPA from its public GitHub release when available and verifies its SHA-256 before signing. Other apps work as follows.
+5. Choose an IPA or drag it into the window. Check its bundle ID and version. Only use packages you trust and are entitled to install.
+6. For a package already signed for your device, turn off **Sign with Apple**. Otherwise, sign in under **Account**, choose whether to enable automatic renewal, then select **Install**.
 
 ## What you can do
 
@@ -24,7 +25,7 @@
 - Renew individual managed apps, check your saved session and minimize the app to the notification area.
 - Choose a light, dark or system theme. English, Italian, Spanish, French, German and Portuguese are included.
 
-## What to expect from v1.0
+## What to expect from v1.1
 
 This is an experimental release. Local automated tests cover package inspection, profile matching, storage, renewal logic and UI flows. Compatibility across all devices, account types and iOS releases has not been established. A saved account does not guarantee a valid session. Pose cannot override Apple's signing limits.
 
@@ -65,14 +66,13 @@ The development launcher uses a local browser if the Windows host has not been b
 
 ## Credits and license
 
-Pose's original code is provided under the [MIT license](LICENSE). Third-party components retain their respective licenses, including [isideload](LICENSE-isidecli.txt), [pymobiledevice3](https://github.com/doronz88/pymobiledevice3), [Python](https://www.python.org/), [Microsoft WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) and [Inno Setup](https://jrsoftware.org/). This project is independent of Apple and Microsoft.
+Pose's original code is provided under the [MIT license](LICENSE). Third-party components retain their respective licenses, including [PoseStore and ZIPFoundation](LICENSE-PoseStore.txt), [isideload](LICENSE-isidecli.txt), [pymobiledevice3](https://github.com/doronz88/pymobiledevice3), [Python](https://www.python.org/), [Microsoft WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) and [Inno Setup](https://jrsoftware.org/). This project is independent of Apple and Microsoft.
 
 ## Installazione di PoseStore
 
-Il comando **Installa PoseStore** usa la firma Apple sul dispositivo selezionato. Il primo utilizzo richiede GitHub CLI per Windows in Program Files, già collegato a un account con accesso al repository privato PoseStore. Il Loader cerca l’ultima esecuzione manuale riuscita di ios.yml su main. Occorre che l’artefatto PoseStore-unsigned sia disponibile, con IPA e checksum. Il comando non avvia build.
+Collega il dispositivo, apri **Account** e accedi ad Apple. In **Dispositivo** scegli l’iPhone o iPad e premi **Installa PoseStore**. Il pulsante richiede la release pubblica PoseStore 0.8.2 e iOS 17 o successivo. Puoi attivare il rinnovo automatico prima dell’installazione. Al primo uso il Loader cerca la release su GitHub e ne conserva una copia locale. GitHub CLI non serve.
 
-Dopo il controllo di SHA-256 e identificativo, il Loader conserva la copia in %LOCALAPPDATA%\PoseIpaLoader\PoseStore. Gli usi successivi riutilizzano quella copia, anche per i rinnovi. Per recuperare una nuova build rimuovi solo current.txt da questa cartella prima di ripetere il comando. Il download richiede GitHub e le operazioni di firma richiedono i servizi Apple. Chi ha già una IPA può usare Scegli IPA.
-
+Il Loader verifica SHA-256 e identificativo, poi conserva la copia in %LOCALAPPDATA%\PoseIpaLoader\PoseStore per i rinnovi. Per la firma sono necessari i servizi Apple e il motore indicato sopra.
 
 ## Importazione USB da PoseStore 0.6
 

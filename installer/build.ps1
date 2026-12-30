@@ -3,6 +3,18 @@ $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path -Parent $PSScriptRoot)
 if (!(Test-Path -LiteralPath $Compiler)) {throw 'Specify Inno Setup 6 ISCC.exe with -Compiler'}
 if (!(Test-Path isidecli.exe)) {throw 'Build isidecli.exe first, see README.md'}
+$companion = Get-Content -Raw -LiteralPath 'posestore.py'
+if ($companion -match '(?m)^SHA256 = "([a-f0-9]{64})"') {
+    $ipaHash = $Matches[1]
+    if ($companion -notmatch '(?m)^VERSION = "([0-9.]+)"') { throw 'Missing PoseStore version' }
+    $ipaVersion = $Matches[1]
+    if (!(Test-Path -LiteralPath 'PoseStore.ipa')) {
+        Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/enricopos9-cpu/PoseStore/releases/download/v$ipaVersion/PoseStore.ipa" -OutFile 'PoseStore.ipa'
+    }
+    if ((Get-FileHash -LiteralPath 'PoseStore.ipa' -Algorithm SHA256).Hash -ne $ipaHash) {
+        throw 'PoseStore.ipa does not match the pinned release'
+    }
+} elseif (Test-Path -LiteralPath 'PoseStore.ipa') { throw 'Remove unpinned IPA before building' }
 $build = Join-Path $PWD 'build'
 $hostFiles = Join-Path $build 'host'
 New-Item -ItemType Directory -Force $build,$hostFiles | Out-Null

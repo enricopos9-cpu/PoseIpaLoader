@@ -64,9 +64,9 @@ class Features(unittest.TestCase):
 
     def test_update(self):
         self.assertFalse(updates.check(self.home)["configured"])
-        for v in ("0.99","1.0.0","1.0.1","1.10"):
+        for v in ("1.0.1","1.1.0","1.1.1","1.10"):
             (self.home/"update.json").write_text(json.dumps(dict(version=v,notes="sample")))
-            self.assertEqual(bool(updates.check(self.home)["latest"]),v in ("1.0.1","1.10"))
+            self.assertEqual(bool(updates.check(self.home)["latest"]),v in ("1.1.1","1.10"))
         with self.assertRaises(ValueError):updates.version("1.2/invalid")
 
     def test_verify(self):

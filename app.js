@@ -221,7 +221,7 @@ function helpFor(error,cmd){
  }else if(/certificat|Profilo non valido/i.test(msg)){
   offer('Account',()=>activate(2))
   if(identity)offer('Verifica sessione',()=>run('verify'))
- }else if(/build iOS|GitHub CLI|PoseStore non valido|file|IPA|Archivio|eseguibile|Info.plist/i.test(msg)){
+ }else if(/PoseStore non disponibile|PoseStore non valido|file|IPA|Archivio|eseguibile|Info.plist/i.test(msg)){
   offer('Scegli IPA',()=>{activate(0);run('select')})
  }else if(/rinnov|sessione Apple/i.test(msg)){
   offer('Rinnovi',()=>activate(1))
@@ -319,7 +319,8 @@ $('check').onclick=()=>run('rinnova')
 $('poseFiles').onclick=()=>run('poseFiles',{uid:$('uid').value})
 $('poseStore').onclick=()=>{
  if(!identity)return activate(2)
- const auto=on('sign')&&on('auto')
+ if(!on('sign')){$('sign').click();$('notice').textContent=tr('PoseStore richiede la firma Apple. Premi di nuovo Installa PoseStore per confermare.');return}
+ const auto=on('auto')
  if(auto&&!confirm(tr('Avviare il controllo orario anche agli accessi successivi a Windows?')))return
  run('posestore',{auto})
 }

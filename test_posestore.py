@@ -9,56 +9,64 @@ class Companion(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
         self.bundle = posestore.BUNDLE
-        self.sha = None
-        for obj,attr,value in [(pose,"HOME",self.root),(pose,"devices",lambda:{"phone":"USB"}),
+        for obj,attr,value in [(pose,"HOME",self.root),(pose,"ROOT",self.root),(pose,"devices",lambda:{"phone":"USB"}),
                                (flow,"account",lambda:"example@example.org"),(desktop,"ui",flow.Flow()),
                                (desktop,"selected",("before","123")),(desktop,"verified",None)]:
             p=patch.object(obj,attr,value)
             p.start()
             self.addCleanup(p.stop)
 
-    def download(self,*args):
-        if args[0]=="list":
-            return json.dumps([{"databaseId": 123}])
-        self.assertEqual(args[0],"download")
-        ipa = Path(args[-1])/"PoseStore.ipa"
+    def package(self):
+        ipa = self.root/"PoseStore.ipa"
         with zipfile.ZipFile(ipa,"w") as archive:
             archive.writestr("Payload/PoseStore.app/Info.plist",plistlib.dumps(
                 dict(CFBundleIdentifier=self.bundle,CFBundleExecutable="PoseStore")))
             archive.writestr("Payload/PoseStore.app/PoseStore","fixture")
-        ipa.with_suffix(".ipa.sha256").write_text((self.sha or pose.digest(ipa))+"  PoseStore.ipa")
+        return pose.digest(ipa)
 
     def test_signed_flow_and_reuse(self):
-        with patch.object(posestore,"github",self.download), patch.object(pose,"main",return_value=0) as main:
-            desktop.action("posestore",dict(uid="phone",auto=True))
-            args,_,data=main.call_args.args
-            self.assertEqual(args[0],"installa")
-            self.assertEqual(args[2:],["--udid","phone","--auto"])
-            self.assertEqual(data["expected"],pose.digest(Path(args[1])))
-            self.assertEqual(desktop.selected,("before","123"))
-        with patch.object(posestore,"github",side_effect=AssertionError):
+        with patch.object(posestore,"SHA256",self.package()), patch.object(posestore,"download",side_effect=AssertionError):
+            with patch.object(pose,"main",return_value=0) as main:
+                desktop.action("posestore",dict(uid="phone",auto=True))
+                args,_,data=main.call_args.args
+                self.assertEqual(args[0],"installa")
+                self.assertEqual(args[2:],["--udid","phone","--auto"])
+                self.assertEqual(data["expected"],pose.digest(Path(args[1])))
+                self.assertEqual(desktop.selected,("before","123"))
             cached,_=posestore.acquire(desktop.ui)
             cached.write_bytes(b"modified")
-            with self.assertRaises(ValueError): posestore.acquire(desktop.ui)
+            restored,_=posestore.acquire(desktop.ui)
+            self.assertEqual(pose.digest(restored),posestore.SHA256)
+
+    def test_first_public_download_and_cache(self):
+        digest=self.package()
+        raw=(self.root/"PoseStore.ipa").read_bytes()
+        (self.root/"PoseStore.ipa").unlink()
+        with patch.object(posestore,"SHA256",""), patch.object(posestore,"published_digest",return_value=digest) as lookup, patch.object(posestore,"download",lambda file,ui:file.write_bytes(raw)):
+            self.assertEqual(posestore.acquire(desktop.ui)[1],digest)
+            self.assertEqual(posestore.acquire(desktop.ui)[1],digest)
+            lookup.assert_called_once()
 
     def test_wrong_package(self):
-        with patch.object(posestore,"github",self.download), patch.object(pose,"main") as main:
-            self.bundle="example.wrong"
-            with self.assertRaises(ValueError): desktop.action("posestore",dict(uid="phone"))
-            self.bundle=posestore.BUNDLE
-            self.sha="0"*64
+        self.bundle="example.wrong"
+        with patch.object(posestore,"SHA256",self.package()), patch.object(pose,"main") as main:
             with self.assertRaises(ValueError): desktop.action("posestore",dict(uid="phone"))
             main.assert_not_called()
 
-    def test_no_build(self):
-        with patch.object(posestore,"github",return_value="[]"), patch.object(pose,"main") as main:
-            with self.assertRaisesRegex(ValueError,"build iOS"): desktop.action("posestore",dict(uid="phone"))
-            main.assert_not_called()
+    def test_download_fallback(self):
+        digest=self.package()
+        raw=(self.root/"PoseStore.ipa").read_bytes()
+        (self.root/"PoseStore.ipa").unlink()
+        def fetch(file,ui): file.write_bytes(raw)
+        with patch.object(posestore,"download",fetch), patch.object(posestore,"SHA256",digest):
+            self.assertEqual(posestore.acquire(desktop.ui)[1],digest)
+        with patch.object(posestore,"download",fetch), patch.object(posestore,"SHA256","0"*64):
+            with self.assertRaises(ValueError): posestore.acquire(desktop.ui)
 
     def test_usb_documents(self):
         import asyncio, io
         from unittest.mock import AsyncMock
-        self.download("download",str(self.root))
+        self.package()
         original=self.root/"PoseStore.ipa"
         key=pose.digest(original)
         name="Pose-"+self.bundle+"-"+key+".ipa"

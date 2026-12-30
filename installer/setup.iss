@@ -1,7 +1,7 @@
 [Setup]
 AppId=EnricoPos.PoseIpaLoader
 AppName=Pose's Ipa Loader
-AppVersion=1.0
+AppVersion=1.1
 AppPublisher=EnricoPos
 AppPublisherURL=https://github.com/enricopos9-cpu/PoseIpaLoader
 AppSupportURL=https://github.com/enricopos9-cpu/PoseIpaLoader/issues
@@ -15,7 +15,7 @@ MinVersion=10.0
 WizardStyle=modern
 SetupIconFile=..\pose.ico
 UninstallDisplayIcon={app}\window\PoseDesktop.exe
-OutputBaseFilename=Pose-Ipa-Loader-Setup-1.0-x64
+OutputBaseFilename=Pose-Ipa-Loader-Setup-1.1-x64
 OutputDir=..\dist
 Compression=lzma2
 SolidCompression=yes
@@ -38,6 +38,7 @@ Source: "..\build\runtime\*"; DestDir: "{tmp}\stage\.venv\Scripts"; Flags: dontc
 Source: "dependencies.lock"; DestDir: "{tmp}"; Flags: dontcopy
 Source: "{tmp}\stage\.venv\Scripts\*"; DestDir: "{app}\.venv\Scripts"; Excludes: "pip.zip"; ExternalSize: 335544320; Flags: external recursesubdirs ignoreversion
 Source: "..\build\host\*"; DestDir: "{app}\window"; Flags: ignoreversion
+Source: "..\PoseStore.ipa"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "..\isidecli.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE*"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion

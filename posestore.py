@@ -1,67 +1,84 @@
-"""Fetch an existing PoseStore artifact only. Never dispatch a workflow."""
+"""Use the published PoseStore build, without GitHub login or workflow access."""
 import json
 import os
-import subprocess
+import shutil
 import tempfile
+import urllib.request
+import urllib.error
 from pathlib import Path
 import pose
 
-REPO = "enricopos9-cpu/PoseStore"
 BUNDLE = "io.github.enricopos9.posestore"
-UNAVAILABLE = "PoseStore non disponibile. Serve una build iOS completata."
-NO_ACCESS = "Verifica GitHub CLI e l’accesso al progetto PoseStore."
+VERSION = "0.8.2"
+SHA256 = ""
+URL = f"https://github.com/enricopos9-cpu/PoseStore/releases/download/v{VERSION}/PoseStore.ipa"
 INVALID = "Pacchetto PoseStore non valido o modificato."
+UNAVAILABLE = "PoseStore non disponibile. Controlla la rete o reinstalla il Loader."
 
-def github(*args):
-    exe = Path(os.environ["ProgramFiles"]) / "GitHub CLI" / "gh.exe"
+def download(target,ui):
     try:
-        return subprocess.run([str(exe), "run", *args, "--repo", REPO],
-            capture_output=True, check=True, timeout=100, creationflags=subprocess.CREATE_NO_WINDOW,
-            env={**os.environ, "GH_PROMPT_DISABLED":"1", "GH_NO_UPDATE_NOTIFIER":"1"}).stdout
-    except (OSError, subprocess.SubprocessError):
-        raise ValueError(NO_ACCESS) from None
+        with urllib.request.urlopen(URL,timeout=45) as response, target.open("wb") as stream:
+            if not response.geturl().startswith("https://"):
+                raise ValueError(INVALID)
+            total = int(response.headers.get("Content-Length") or 0)
+            count = 0
+            while chunk := response.read(256*1024):
+                count += len(chunk)
+                if count > 512*1024**2:
+                    raise ValueError(INVALID)
+                stream.write(chunk)
+                ui.stage("Download di PoseStore",min(100,count*100//total) if total else None)
+    except OSError as exc:
+        raise ValueError(UNAVAILABLE) from exc
 
-def check(file, expected):
-    if (not file.is_file() or file.stat().st_size > 512*1024**2 or
-        pose.digest(file) != expected or pose.inspect_ipa(file) != BUNDLE):
+def published_digest():
+    import re
+    try:
+        with urllib.request.urlopen(URL+".sha256",timeout=15) as response:
+            if not response.geturl().startswith("https://"):
+                raise ValueError(INVALID)
+            parts=response.read(256).decode("ascii").split()
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            raise ValueError("IPA non ancora pubblicata. Riprova dopo la build iOS.") from None
+        raise ValueError(UNAVAILABLE) from exc
+    except OSError as exc:
+        raise ValueError(UNAVAILABLE) from exc
+    if len(parts)!=2 or parts[1]!="PoseStore.ipa" or not re.fullmatch("[a-f0-9]{64}",parts[0]):
         raise ValueError(INVALID)
-    return file, expected
+    return parts[0]
 
 def acquire(ui):
     root = pose.HOME / "PoseStore"
     root.mkdir(parents=True, exist_ok=True)
-    pointer = root / "current.txt"
-    if pointer.exists():
-        ui.stage("Controllo del pacchetto")
-        key = pointer.read_text(encoding="ascii").strip()
-        if len(key)!=64 or any(c not in "0123456789abcdef" for c in key):
-            raise ValueError(INVALID)
-        return check(root / (key+".ipa"), key)
+    bundled = pose.ROOT / "PoseStore.ipa"
+    pointer = root / ("v"+VERSION+".sha256")
     ui.stage("Ricerca di PoseStore")
-    runs = json.loads(github("list","--workflow","ios.yml","--branch","main",
-        "--event","workflow_dispatch","--status","success","--limit","1","--json","databaseId"))
-    if not runs:
-        raise ValueError(UNAVAILABLE)
+    expected = SHA256
+    if not expected and pointer.is_file():
+        value = pointer.read_text(encoding="ascii").strip()
+        if len(value)==64 and all(c in "0123456789abcdef" for c in value):
+            expected=value
+    if not expected:
+        expected=published_digest()
+    target = root / (expected+".ipa")
+    ui.stage("Controllo del pacchetto")
+    if target.is_file() and pose.digest(target)==expected and pose.inspect_ipa(target)==BUNDLE:
+        return target,expected
     with tempfile.TemporaryDirectory(dir=root) as folder:
-        ui.stage("Download di PoseStore")
-        try:
-            github("download",str(int(runs[0]["databaseId"])),"--name","PoseStore-unsigned","--dir",folder)
-        except ValueError:
-            raise ValueError(UNAVAILABLE) from None
-        ui.stage("Controllo del pacchetto")
-        checksum = Path(folder)/"PoseStore.ipa.sha256"
-        if not checksum.is_file():
+        item = Path(folder)/"PoseStore.ipa"
+        if bundled.is_file() and pose.digest(bundled)==expected:
+            shutil.copyfile(bundled,item)
+        else:
+            ui.stage("Download di PoseStore")
+            download(item,ui)
+        if pose.digest(item)!=expected or pose.inspect_ipa(item)!=BUNDLE:
             raise ValueError(INVALID)
-        parts = checksum.read_text(encoding="ascii").split()
-        if len(parts)!=2 or parts[1]!="PoseStore.ipa":
-            raise ValueError(INVALID)
-        file,key = check(Path(folder)/"PoseStore.ipa",parts[0])
-        target = root/(key+".ipa")
-        os.replace(file,target)
-        temp = Path(folder)/"current.txt"
-        temp.write_text(key,encoding="ascii")
-        os.replace(temp,pointer)
-        return target,key
+        os.replace(item,target)
+        if not SHA256:
+            (Path(folder)/"checksum").write_text(expected,encoding="ascii")
+            os.replace(Path(folder)/"checksum",pointer)
+        return target,expected
 
 # Only files explicitly prepared by PoseStore in the shared Documents folder.
 async def from_documents(documents, name, ui):
