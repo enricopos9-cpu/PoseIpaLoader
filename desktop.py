@@ -47,11 +47,14 @@ def upload(stream,size):
 
 def action(cmd, data):
     global selected, verified
-    if cmd in ("poseFiles","poseImport"):
+    if cmd in ("poseFiles","poseImport","poseRequests"):
         import posestore
         uid=data.get("uid")
         if not uid or pose.devices().get(uid)!="USB":
             raise ValueError("Collega il dispositivo via USB.")
+        if cmd=="poseRequests":
+            requests=posestore.receive(uid,None,ui,requests=True)
+            return dict(requests=posestore.match_requests(uid,requests))
         if cmd=="poseFiles":
             return dict(files=posestore.receive(uid,None,ui))
         path,bid,key=posestore.receive(uid,data["name"],ui)
@@ -192,7 +195,10 @@ def action(cmd, data):
             row=dict(udid=uid,hash=data["expected"],app="")
             data["event"]=row
         try:
-            if pose.main(args,ui,data):
+            failed=pose.main(args,ui,data)
+            if cmd=="rinnova":
+                return dict(report=data["report"])
+            if failed:
                 raise ValueError("Controlla lo stato dei rinnovi.")
         except Exception as exc:
             if row and row["app"]: catalog.event(pose.HOME,row,"renew" if cmd=="renewOne" else cmd,str(exc) if isinstance(exc,ValueError) else "Errore")

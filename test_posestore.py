@@ -84,3 +84,43 @@ class Companion(unittest.TestCase):
         with patch.object(pose,"devices",return_value={"phone":"Network"}), patch.object(posestore,"receive") as read:
             with self.assertRaises(ValueError): desktop.action("poseFiles",{"uid":"phone"})
             read.assert_not_called()
+
+    def test_request_validation_and_scope(self):
+        import asyncio, catalog, time
+        from unittest.mock import AsyncMock
+        shared=AsyncMock()
+        shared.listdir.return_value=["Pose-Renewals.json"]
+        shared.stat.return_value={"st_size":20,"st_ifmt":"S_IFREG"}
+        def read(rows):
+            shared.fread.return_value=json.dumps(rows).encode()
+            shared.stat.return_value["st_size"]=len(shared.fread.return_value)
+            return asyncio.run(posestore.read_requests(shared))
+        now=int(time.time())
+        row={"id":self.bundle,"created":now-20}
+        for invalid in [[row,row], [{"id":"../foo","created":now}], [{"id":"org.app","created":"now"}]]:
+            with self.assertRaises(ValueError): read(invalid)
+        requests=read([row])
+        with patch.object(pose,"main") as main:
+            catalog.event(self.root,dict(app=self.bundle,udid="other",hash="wrong"),"installa","ok")
+            self.assertIsNone(posestore.match_requests("phone",requests)[0]["key"])
+            catalog.event(self.root,dict(app=self.bundle,udid="phone",hash="local"),"installa","ok")
+            self.assertTrue(posestore.match_requests("phone",requests)[0]["done"])
+            fresh=posestore.match_requests("phone",[(self.bundle,now+60)])[0]
+            self.assertEqual(fresh["key"],"local")
+            self.assertFalse(fresh["done"])
+            main.assert_not_called()
+
+    def test_mixed_renewal_report(self):
+        path=self.root/"file.ipa"
+        path.write_bytes(b"fixture")
+        rows=[dict(app="id",udid=uid,hash=pose.digest(path),path=str(path),next=0)
+              for uid in ["one","two","three"]]
+        rows[1]["hash"]="changed"
+        report={}
+        with patch.object(pose,"save"),patch.object(pose,"engine") as engine:
+            pose.renew(rows,{"one","two"},report=report)
+            engine.assert_called_once()
+        self.assertEqual(report,dict(renewed=1,waiting=1,errors=1))
+        with patch.object(pose,"STATE",self.root/"absent.json"):
+            empty=desktop.action("rinnova",{})["report"]
+            self.assertEqual(empty,dict(renewed=0,waiting=0,errors=0))

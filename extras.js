@@ -131,6 +131,13 @@ window.addEventListener('drop',e=>{
 function renewControls(row,app,devices){
  const renew=btn('Rinnova',()=>run('renewOne',{uid:app.uid,key:app.key}))
  renew.disabled=!devices[app.uid]||!identity
+ if(!['Rinnovata','Installata'].includes(app.status)){
+  const troubleshoot=btn('Come risolvere',()=>{
+   $('notice').textContent=tr(app.status)
+   helpFor(Error(app.status),'renewOne')
+  })
+  row.append(troubleshoot)
+ }
  row.append(renew,btn('Disattiva',()=>run('stopOne',{uid:app.uid,key:app.key})))
 }
 let view='installed',items=[],sequence=0,paint=0

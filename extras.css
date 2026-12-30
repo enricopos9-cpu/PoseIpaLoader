@@ -1,4 +1,8 @@
 footer{position:relative;padding:16px 76px}
+#queue{max-height:48vh;overflow:auto}
+#queue .row{overflow-wrap:anywhere;gap:12px}
+#solutions:not([hidden]){justify-content:flex-start;margin:8px 0}
+#solutions button{font-size:14px;padding:10px 16px}
 #sharedList{display:grid;gap:8px;max-height:48vh;overflow:auto}
 #sharedList button{text-align:left;overflow-wrap:anywhere;white-space:normal}
 #poseStore{margin-right:auto;border-radius:32px;padding:13px 20px;font-weight:600}

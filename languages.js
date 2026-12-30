@@ -1,5 +1,14 @@
 // Italian source strings | English | Spanish | French | German | Portuguese
 const translations=new Map(`
+Come risolvere|How to fix|Cómo resolver|Comment résoudre|Lösung anzeigen|Como resolver
+Richieste PoseStore|PoseStore requests|Solicitudes PoseStore|Demandes PoseStore|PoseStore-Anfragen|Pedidos PoseStore
+Su iPhone apri Scadenze e scegli Richiedi rinnovo sul PC.|On iPhone open Expirations and request renewal on PC.|Abre Vencimientos y solicita la renovación en PC.|Dans Échéances, demandez un renouvellement sur PC.|Auf dem iPhone unter Ablauf die Verlängerung anfordern.|No iPhone solicite renovação pelo PC em Validades.
+Già rinnovata|Already renewed|Ya renovada|Déjà renouvelée|Bereits verlängert|Já renovado
+Installa prima dal Loader|Install with Loader first|Instala con Loader primero|Installez avec Loader d’abord|Zuerst über Loader installieren|Instale pelo Loader primeiro
+Nessun rinnovo in scadenza|No renewals due|Sin renovaciones pendientes|Aucun renouvellement prévu|Keine Verlängerungen fällig|Nenhuma renovação pendente
+Rinnovate|Renewed|Renovadas|Renouvelées|Verlängert|Renovadas
+Errori|Errors|Errores|Erreurs|Fehler|Erros
+Riprova|Retry|Reintentar|Réessayer|Erneut versuchen|Tentar novamente
 Importa da PoseStore|Import from PoseStore|Importar de PoseStore|Importer de PoseStore|Aus PoseStore importieren|Importar do PoseStore
 Su iPhone apri una IPA e scegli Prepara per Windows.|On iPhone open an IPA and choose Prepare for Windows.|Abre una IPA en el iPhone y selecciona Preparar para Windows.|Sur iPhone ouvrez une IPA puis choisissez Préparer pour Windows.|Auf dem iPhone eine IPA für Windows vorbereiten.|Abra uma IPA no iPhone e escolha Preparar para Windows.
 Verifica che PoseStore sia installato sul dispositivo selezionato.|Check PoseStore is installed on the selected device.|Comprueba que PoseStore esté instalado.|Vérifiez que PoseStore est installé.|Prüfe, ob PoseStore installiert ist.|Verifique se o PoseStore está instalado.

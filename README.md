@@ -77,3 +77,8 @@ Dopo il controllo di SHA-256 e identificativo, il Loader conserva la copia in %L
 ## Importazione USB da PoseStore 0.6
 
 Dopo **Prepara per Windows** su iPhone seleziona il dispositivo collegato via USB e premi **Importa da PoseStore** nel Loader. Il comando usa solo i documenti condivisi di PoseStore. Seleziona la copia e verifica che ID e versione siano quelli attesi. Il Loader controlla l’impronta, importa la copia e attende il comando **Installa**. Non elimina file dal dispositivo. Il trasferimento richiede un dispositivo sbloccato e un PC già autorizzato. In alternativa salva la copia usando Dispositivi Apple.
+
+
+## Richieste di rinnovo da PoseStore 0.7
+
+Con il dispositivo selezionato e collegato via USB apri **Rinnovi → Richieste PoseStore**. Il Loader confronta gli identificativi e gli orari delle richieste con la cronologia locale del dispositivo. Per le app già gestite puoi confermare il rinnovo della copia nota al PC. Se l’app manca dalla cronologia, importala e installala dal Loader. La lettura non avvia installazioni. Il riepilogo di Controlla ora separa i rinnovi riusciti, i dispositivi assenti e gli errori. Le azioni suggerite permettono di riaprire l’account, la diagnostica o la selezione del file.

@@ -105,7 +105,44 @@ async def from_documents(documents, name, ui):
         os.replace(path,target)
         return target, bid, expected
 
-async def transfer(uid,name,ui):
+async def read_requests(shared):
+    import re
+    filename = "/Documents/Pose-Renewals.json"
+    if "Pose-Renewals.json" not in await shared.listdir("/Documents"):
+        return []
+    info = await shared.stat(filename)
+    if info["st_ifmt"] != "S_IFREG" or not 0 < info["st_size"] <= 65536:
+        raise ValueError(INVALID)
+    handle = await shared.fopen(filename,"r")
+    try:
+        raw = await shared.fread(handle,info["st_size"])
+    finally:
+        await shared.fclose(handle)
+    try:
+        requests = json.loads(raw)
+        if not isinstance(requests,list) or len(requests)>100:
+            raise ValueError()
+        ids = {}
+        for row in requests:
+            bid = row["id"]
+            if not re.fullmatch(r"[a-zA-Z0-9.-]{1,255}",bid) or bid in ids or type(row["created"]) is not int:
+                raise ValueError()
+            ids[bid] = row["created"]
+        return list(ids.items())
+    except (ValueError,TypeError,KeyError,RecursionError) as error:
+        raise ValueError(INVALID) from error
+
+def match_requests(uid,requests):
+    import catalog
+    with catalog.database(pose.HOME) as db:
+        history=db.execute("""SELECT app,hash,stamp FROM events WHERE uid=? AND result='ok'
+            AND action IN ('installa','renew') ORDER BY stamp""",(uid,))
+        known={r["app"]:r for r in history}
+    return [dict(app=bid,key=known[bid]["hash"] if bid in known else None,
+                 done=bid in known and known[bid]["stamp"]>=created)
+            for bid,created in requests]
+
+async def transfer(uid,name,ui,requests=False):
     import re
     from pymobiledevice3.lockdown import create_using_usbmux
     from pymobiledevice3.services.installation_proxy import InstallationProxyService
@@ -117,12 +154,14 @@ async def transfer(uid,name,ui):
         if len(candidates)!=1:
             raise ValueError("Verifica che PoseStore sia installato sul dispositivo selezionato.")
         async with await HouseArrestService.create(client,candidates[0],documents_only=True) as shared:
+            if requests:
+                return await read_requests(shared)
             return await from_documents(shared,name,ui)
 
-def receive(uid,name,ui):
+def receive(uid,name,ui,requests=False):
     import asyncio
     try:
-        return asyncio.run(asyncio.wait_for(transfer(uid,name,ui),900 if name else 30))
+        return asyncio.run(asyncio.wait_for(transfer(uid,name,ui,requests),900 if name else 30))
     except ValueError:
         raise
     except Exception as exc:

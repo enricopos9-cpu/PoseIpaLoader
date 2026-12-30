@@ -26,7 +26,7 @@
 <p id="summary" role="status"></p><div id="results"></div>
 </section>
 <section hidden id="renew"><h1>Rinnovi</h1><p>Il PC deve essere acceso, con la sessione Windows aperta e il dispositivo raggiungibile. Conserva l’IPA nel percorso originale.</p><div id="list"></div>
-<div class="actions"><button id="stop">Disattiva tutti</button><button id="check">Controlla ora</button></div></section>
+<div class="actions"><button id="requests">Richieste PoseStore</button><button id="stop">Disattiva tutti</button><button id="check">Controlla ora</button></div></section>
 <section hidden id="account"><h1>Account Apple</h1>
 <p>La sessione viene conservata nel portachiavi di Windows su questo PC.</p>
 <div id="profile" hidden><div class="row"><button id="avatar" aria-label="Scegli foto locale"><img id="picture" alt="" hidden><span id="initials"></span></button><div><strong id="identity"></strong><p id="session">Sessione salvata · Verifica alla firma</p><button id="verify">Verifica sessione</button>
@@ -38,7 +38,8 @@
 <label>Password<input id="password" type="password" required autocomplete="current-password"></label>
 <p>L’accesso usa isidecli e il servizio Anisette ani.iloader.app. Pose non salva la password.</p>
 <div class="actions"><button id="back" type="button" hidden>Annulla</button><button id="login">Accedi con Apple</button></div></form></section>
-<p id="notice" role="status"></p></main>
+<p id="notice" role="status"></p><div id="solutions" class="actions" hidden></div>
+<dialog id="requested" class="glass regular"><h2>Richieste PoseStore</h2><p id="noRequests">Su iPhone apri Scadenze e scegli Richiedi rinnovo sul PC.</p><div id="queue"></div><form method="dialog" class="actions"><button>Chiudi</button></form></dialog></main>
 <footer>made by <strong>EnricoPos</strong><button id="build" title="Aggiornamenti">V __VERSION__</button></footer>
 <dialog id="release" class="glass regular"><h2 id="releaseTitle">Aggiornamenti</h2><strong id="releaseVersion"></strong><p id="notes"></p><div class="actions"><button id="later">Chiudi</button></div></dialog>
 <dialog id="diagnostics" class="glass regular"><h2>Wi-Fi e diagnosi</h2><div id="checks"></div>

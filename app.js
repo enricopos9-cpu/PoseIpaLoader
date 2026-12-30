@@ -55,6 +55,7 @@ function activate(i){
  sections.forEach((id,j)=>$(id).hidden=i!==j)
  if(i===3)loadApps()
  $('notice').textContent=''
+ $('solutions').hidden=true
 }
 tabs.forEach((b,i)=>{
  b.onclick=e=>{if(!suppressClick||!e.detail)activate(i)}
@@ -112,7 +113,7 @@ $('close').onclick=()=>document.getElementById('preferences').close()
 async function api(cmd,data={}){
  const res=await fetch('/'+cmd,{method:'POST',headers:{'X-Pose':'__TOKEN__'},body:cmd==='upload'?data.file:JSON.stringify(data)})
  const out=await res.json()
- if(out.error)throw Error(tr(out.error))
+ if(out.error)throw Object.assign(Error(tr(out.error)),{original:out.error})
  return out
 }
 function displayPhoto(url){
@@ -207,10 +208,53 @@ $('task').oncancel=e=>e.preventDefault()
 $('challenge').onsubmit=e=>{e.preventDefault();reply($('code').hidden?$('team').value:$('code').value.trim())}
 $('cancel').onclick=()=>reply('cancel')
 $('resend').onclick=()=>reply('r')
+function helpFor(error,cmd){
+ const msg=error.original||error.message
+ const box=$('solutions')
+ box.replaceChildren()
+ const offer=(title,fn)=>box.append(btn(title,fn))
+ if(/annullata/i.test(msg)){box.hidden=true;return}
+ if(/Sessione scaduta|Accesso Apple|Account cambiato|accettato i dati/i.test(msg)){
+  offer('Account',()=>{activate(2);if(identity)$('reauth').click()})
+ }else if(/Limite app|Spazio insufficiente/.test(msg)){
+  offer('Le mie app',()=>{activate(3);$('installed').click()})
+ }else if(/certificat|Profilo non valido/i.test(msg)){
+  offer('Account',()=>activate(2))
+  if(identity)offer('Verifica sessione',()=>run('verify'))
+ }else if(/build iOS|GitHub CLI|PoseStore non valido|file|IPA|Archivio|eseguibile|Info.plist/i.test(msg)){
+  offer('Scegli IPA',()=>{activate(0);run('select')})
+ }else if(/rinnov|sessione Apple/i.test(msg)){
+  offer('Rinnovi',()=>activate(1))
+ }else{
+  offer('Wi-Fi e diagnosi',()=>$('support').click())
+  offer('Aggiorna',()=>run('status'))
+ }
+ if(['poseRequests','poseFiles','verify'].includes(cmd))offer('Riprova',()=>run(cmd,{uid:$('uid').value}))
+ box.hidden=!box.childElementCount
+ if(!box.hidden)requestAnimationFrame(()=>box.scrollIntoView({block:'nearest'}))
+}
+function showRequests(res,uid){
+ $('noRequests').hidden=!!res.requests.length
+ $('queue').replaceChildren(...res.requests.map(r=>{
+  const row=element('div');row.className='row'
+  row.append(element('strong',r.app))
+  if(!r.key||r.done)row.append(element('p',tr(r.done?'Già rinnovata':'Installa prima dal Loader')))
+  else row.append(btn(identity?'Rinnova':'Account',()=>{
+   $('requested').close()
+   if(!identity)return activate(2)
+   if(uid!==$('uid').value){$('notice').textContent=tr('Collega e seleziona un dispositivo');return}
+   run('renewOne',{uid,key:r.key})
+  }))
+  return row
+ }))
+ $('task').close()
+ $('requested').showModal()
+}
 async function run(cmd,data={}){
  if(working)return
  working=true;render()
  $('notice').textContent=''
+ $('solutions').hidden=true
  try{
   if(cmd!=='status'){
    $('phase').textContent=tr('Preparazione…')
@@ -221,6 +265,7 @@ async function run(cmd,data={}){
    timer=setTimeout(()=>progress(id),200)
    const res=await api(cmd,{uid:$('uid').value,auto:on('auto'),...data})
    if(cmd==='login'||cmd==='logout')editing=false
+   if(cmd==='poseRequests')showRequests(res,data.uid)
    if(cmd==='poseFiles'){
     $('sharedEmpty').hidden=!!res.files.length
     $('sharedList').replaceChildren(...res.files.map(name=>{
@@ -239,12 +284,19 @@ async function run(cmd,data={}){
    }
    if(res.app){ready=true;preview(res)}
    $('notice').textContent=cmd==='login'?tr('Accesso Apple riuscito.'):res.ok?tr('Operazione completata.'):''
+   if(res.report){
+    const {renewed,waiting,errors}=res.report
+    $('notice').textContent=renewed+waiting+errors===0?tr('Nessun rinnovo in scadenza'):
+     [tr('Rinnovate')+' '+renewed,tr('Dispositivo assente')+' '+waiting,tr('Errori')+' '+errors].join(' · ')
+    if(waiting||errors)helpFor(Error('device'),cmd)
+   }
   }
   await status(cmd==='status'||cmd==='wifi')
-  if(['posestore','installa','firmata','renewOne','wifi','verify','rinnova','stopOne'].includes(cmd))toast(tr('Operazione completata.'))
+  if(['posestore','installa','firmata','renewOne','wifi','verify','stopOne'].includes(cmd))toast(tr('Operazione completata.'))
   if(active===3)loadApps()
  }catch(e){
   $('notice').textContent=e.message
+  helpFor(e,cmd)
   if(['select','reuse','upload'].includes(cmd)){ready=false;resetPreview()}
   if(cmd==='verify')$('session').textContent=tr('Verifica non riuscita')
   if(cmd==='status'){$('uid').replaceChildren();$('status').textContent=tr('Servizio non disponibile')}
@@ -262,6 +314,7 @@ $('auth').onsubmit=e=>{
 }
 $('logout').onclick=()=>{if(confirm(tr('Uscire dall’account Apple salvato?')))run('logout')}
 $('stop').onclick=()=>confirm(tr('Disattivare tutti i rinnovi automatici?'))&&run('stop')
+$('requests').onclick=()=>run('poseRequests',{uid:$('uid').value})
 $('check').onclick=()=>run('rinnova')
 $('poseFiles').onclick=()=>run('poseFiles',{uid:$('uid').value})
 $('poseStore').onclick=()=>{
@@ -283,6 +336,7 @@ $('language').onchange=async e=>{
   document.documentElement.lang=language
   translatePage()
   $('notice').textContent=''
+ $('solutions').hidden=true
   if(lastStatus)showStatus(lastStatus)
   $('choosePhoto').textContent=tr($('picture').hidden?'Scegli foto locale':'Cambia foto locale')
   render()

@@ -81,13 +81,16 @@ def digest(path):
     with path.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
 
-def renew(rows, found, *, record=False):
+def renew(rows, found, *, record=False, report=None):
     import catalog, flow
     failed = False
+    if report is None: report={}
+    report.update(renewed=0,waiting=0,errors=0)
     for row in rows:
         if row["next"] > time.time():
             continue
         if row["udid"] not in found:
+            report["waiting"]+=1
             row["status"] = "Dispositivo assente"
             save(rows)
             continue
@@ -98,8 +101,10 @@ def renew(rows, found, *, record=False):
             if digest(path) != row["hash"]:
                 raise ValueError("File cambiato. Reinstalla manualmente.")
             engine("sideload", "--udid", row["udid"], str(path), auto=True)
+            report["renewed"]+=1
             row.update(status="Rinnovata", next=time.time()+3*DAY)
         except (OSError, ValueError, subprocess.TimeoutExpired) as e:
+            report["errors"]+=1
             row.update(status=str(e), next=time.time()+3600)
             failed = True
         save(rows)
@@ -160,7 +165,8 @@ def main(argv=None, ui=None, data=None):
         for row in rows:
             print(row["app"], row["udid"][-6:], row["status"], time.ctime(row["next"]))
     elif a.cmd == "rinnova":
-        return renew(rows, devices(),record=True) if rows else 0
+        report = {} if data is None else data.setdefault("report",{})
+        return renew(rows, devices() if rows else {},record=True,report=report)
     else:
         path = a.ipa.resolve(strict=True)
         bid = inspect_ipa(path)
